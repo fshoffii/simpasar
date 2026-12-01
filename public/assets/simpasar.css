@@ -1,0 +1,680 @@
+/* SIMPASAR — palet dari desain Login (Android & Desktop):
+   peach #EEB585 · oranye aksi #FD7E14 · oranye lengkung #F48A33 · krem input #FFF5EA */
+:root {
+  --peach: #EEB585;
+  --orange: #FD7E14;
+  --orange-d: #F48A33;
+  --soft: #FFF5EA;
+  --bg: #FBE9D8;
+  --card: #fff;
+  --t: #1c1410;
+  --m: #7a6555;
+  --l: #F1D9C2;
+  --e: #C0392B;
+  --ok-bg: #E3F4E8;
+  --ok-t: #0f4a27;
+  --err-bg: #FDE3DF;
+  --err-t: #6d1a12;
+  --r: 20px;
+  --font: 'Poppins', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+/* @media(prefers-color-scheme:dark){:root{
+  --bg:#1d1510; --card:#2a1f18; --soft:#3a2a20; --t:#f6eadf; --m:#c2a893; --l:#4a382c;
+  --ok-bg:#16301f; --ok-t:#bfe9cc; --err-bg:#3d1b17; --err-t:#f5c6c0;
+}} */
+* {
+  box-sizing: border-box
+}
+
+html {
+  -webkit-text-size-adjust: 100%
+}
+
+body {
+  margin: 0;
+  font: 14.5px/1.55 var(--font);
+  background: var(--bg);
+  color: var(--t)
+}
+
+a {
+  color: var(--orange-d)
+}
+
+a:hover {
+  color: var(--orange)
+}
+
+h1 {
+  font-size: 1.4rem;
+  font-weight: 600;
+  margin: .2rem 0 1rem
+}
+
+h2 {
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin: .2rem 0 .6rem
+}
+
+.ic {
+  flex: none;
+  vertical-align: -3px
+}
+
+/* ---------- kerangka aplikasi ---------- */
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+  padding: .55rem 1rem;
+  background: var(--orange);
+  color: #fff;
+  box-shadow: 0 2px 12px rgba(244, 138, 51, .35)
+}
+
+.top img {
+  height: 34px;
+  display: block
+}
+
+.top .sp {
+  flex: 1
+}
+
+.top a,
+.top button {
+  color: #fff;
+  text-decoration: none
+}
+
+.top .who {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  font-weight: 500;
+  padding: .3rem .7rem;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, .18)
+}
+
+.burger {
+  display: none;
+  cursor: pointer;
+  padding: .3rem;
+  border-radius: 10px
+}
+
+#navtoggle {
+  display: none
+}
+
+.shell {
+  display: flex;
+  align-items: flex-start;
+  max-width: 1280px;
+  margin: 0 auto
+}
+
+.side {
+  position: sticky;
+  top: 56px;
+  width: 230px;
+  flex: none;
+  padding: 1rem .8rem;
+  display: flex;
+  flex-direction: column;
+  gap: .15rem;
+  max-height: calc(100vh - 56px);
+  overflow: auto
+}
+
+.side a {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  padding: .55rem .8rem;
+  border-radius: 14px;
+  color: var(--t);
+  text-decoration: none;
+  font-weight: 500
+}
+
+.side a:hover {
+  background: var(--soft)
+}
+
+.side a.on {
+  background: var(--orange);
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(253, 126, 20, .35)
+}
+
+.side .grp {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--m);
+  padding: .8rem .8rem .2rem
+}
+
+main {
+  flex: 1;
+  min-width: 0;
+  padding: 1.2rem 1rem 3rem
+}
+
+@media(max-width:860px) {
+  .burger {
+    display: block
+  }
+
+  .top .who span {
+    display: none
+  }
+
+  .side {
+    position: fixed;
+    left: 0;
+    top: 56px;
+    bottom: 0;
+    max-height: none;
+    background: var(--card);
+    transform: translateX(-105%);
+    transition: transform .2s;
+    box-shadow: 6px 0 24px rgba(0, 0, 0, .18);
+    z-index: 15
+  }
+
+  #navtoggle:checked~.shell .side {
+    transform: none
+  }
+}
+
+/* ---------- komponen ---------- */
+.card {
+  background: var(--card);
+  border: 1px solid var(--l);
+  border-radius: var(--r);
+  padding: 1.1rem 1.2rem;
+  margin-bottom: 1rem;
+  box-shadow: 0 6px 20px rgba(238, 181, 133, .18)
+}
+
+.tbl {
+  overflow-x: auto
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse
+}
+
+th {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: var(--m);
+  font-weight: 600
+}
+
+th,
+td {
+  text-align: left;
+  padding: .55rem .6rem;
+  border-bottom: 1px solid var(--l);
+  vertical-align: top
+}
+
+tr:last-child td {
+  border-bottom: 0
+}
+
+label {
+  display: block;
+  margin: .8rem 0 .3rem;
+  color: var(--t);
+  font-size: 13px;
+  font-weight: 500
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  padding: .7rem 1.1rem;
+  border: 1.5px solid transparent;
+  border-radius: 999px;
+  background: var(--soft);
+  color: inherit;
+  font: inherit;
+  outline: none;
+  transition: border-color .15s, box-shadow .15s
+}
+
+textarea {
+  border-radius: 18px;
+  min-height: 90px
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--orange);
+  box-shadow: 0 0 0 3px rgba(253, 126, 20, .18)
+}
+
+input[type=checkbox] {
+  width: auto;
+  accent-color: var(--orange)
+}
+
+input[type=file] {
+  padding: .55rem 1rem
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  background: var(--orange);
+  color: #fff !important;
+  border: 0;
+  border-radius: 999px;
+  padding: .6rem 1.3rem;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  box-shadow: 0 4px 12px rgba(253, 126, 20, .28);
+  transition: filter .15s, transform .05s
+}
+
+.btn:hover {
+  filter: brightness(1.06)
+}
+
+.btn:active {
+  transform: translateY(1px)
+}
+
+.btn.o {
+  background: transparent;
+  color: var(--t) !important;
+  border: 1.5px solid var(--peach);
+  box-shadow: none
+}
+
+.btn.d {
+  background: var(--e);
+  box-shadow: none
+}
+
+.btn.block {
+  display: flex;
+  width: 100%;
+  padding: .8rem 1.3rem
+}
+
+.btn.sm {
+  padding: .35rem .9rem;
+  font-size: 13px
+}
+
+.ok,
+.err {
+  padding: .7rem 1rem;
+  border-radius: 16px;
+  margin-bottom: 1rem
+}
+
+.ok {
+  background: var(--ok-bg);
+  color: var(--ok-t)
+}
+
+.err {
+  background: var(--err-bg);
+  color: var(--err-t)
+}
+
+.g {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr))
+}
+
+.n {
+  font-size: 1.7rem;
+  font-weight: 700;
+  color: var(--orange-d)
+}
+
+.stat {
+  display: flex;
+  gap: .9rem;
+  align-items: center
+}
+
+.stat .ico {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: var(--soft);
+  color: var(--orange-d);
+  display: grid;
+  place-items: center
+}
+
+.badge {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 2px 10px;
+  border-radius: 99px;
+  background: var(--soft);
+  color: var(--m);
+  border: 1px solid var(--l)
+}
+
+.badge.ok2 {
+  background: var(--ok-bg);
+  color: var(--ok-t);
+  border-color: transparent
+}
+
+.badge.warn {
+  background: #FFE9C7;
+  color: #7a4a00;
+  border-color: transparent
+}
+
+.badge.bad {
+  background: var(--err-bg);
+  color: var(--err-t);
+  border-color: transparent
+}
+
+form.in {
+  display: inline
+}
+
+.row {
+  display: flex;
+  gap: .6rem;
+  flex-wrap: wrap;
+  align-items: center
+}
+
+.muted {
+  color: var(--m)
+}
+
+.qrbox {
+  background: #fff;
+  border-radius: 18px;
+  padding: 12px;
+  display: inline-block;
+  border: 1px solid var(--l)
+}
+
+.qrbox img {
+  display: block;
+  width: 260px;
+  height: 260px;
+  max-width: 100%
+}
+
+.pagination {
+  display: flex;
+  gap: .3rem;
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0;
+  flex-wrap: wrap
+}
+
+.pagination a,
+.pagination span {
+  display: block;
+  padding: .3rem .8rem;
+  border-radius: 99px;
+  border: 1px solid var(--l);
+  text-decoration: none;
+  color: var(--t)
+}
+
+.pagination .active span {
+  background: var(--orange);
+  border-color: var(--orange);
+  color: #fff
+}
+
+.pagination .disabled span {
+  opacity: .45
+}
+
+/* ---------- halaman tamu (masuk / daftar / lupa sandi): mengikuti desain Login ---------- */
+body.guest {
+  min-height: 100vh;
+  background: var(--peach);
+  position: relative;
+  overflow-x: hidden
+}
+
+body.guest::after {
+  content: "";
+  position: fixed;
+  left: -25%;
+  right: -25%;
+  bottom: -62vh;
+  height: 78vh;
+  border-radius: 50%;
+  background: var(--orange-d);
+  z-index: 0;
+  pointer-events: none
+}
+
+.stage {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr minmax(380px, 560px);
+  gap: 2rem;
+  align-items: center;
+  padding: 2rem
+}
+
+.stage .brand img {
+  height: 62px;
+  display: block;
+  margin-bottom: 1.2rem
+}
+
+.stage .art {
+  width: 100%;
+  max-width: 560px;
+  display: block;
+  margin: 0 auto
+}
+
+.sheet {
+  position: relative;
+  background: #fff;
+  border-radius: 36px;
+  padding: 2.2rem 2rem;
+  box-shadow: 0 20px 50px rgba(120, 60, 10, .18);
+  color: #000
+}
+
+.sheet::before,
+.sheet::after {
+  content: "";
+  position: absolute;
+  top: 34%;
+  width: 22px;
+  height: 34%;
+  border-radius: 12px;
+  background: linear-gradient(#fff, #fff) center/8px 92% no-repeat, var(--peach)
+}
+
+.sheet::before {
+  left: -11px
+}
+
+.sheet::after {
+  right: -11px
+}
+
+.sheet h1 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin: 0 0 .4rem
+}
+
+.sheet p.lead {
+  margin: 0 0 1rem;
+  font-size: 13.5px;
+  color: #222
+}
+
+.sheet label {
+  color: #000;
+  font-size: 13px
+}
+
+.sheet input,
+.sheet textarea {
+  background: var(--soft);
+  color: #222
+}
+
+.sheet .links {
+  margin-top: 1rem;
+  font-size: 13.5px;
+  display: flex;
+  flex-direction: column;
+  gap: .35rem
+}
+
+.sheet .links a {
+  color: #444;
+  text-decoration: none
+}
+
+.sheet .links a:hover {
+  color: var(--orange)
+}
+
+.sheet .err,
+.sheet .ok {
+  font-size: 13px
+}
+
+.pw {
+  position: relative
+}
+
+.pw button {
+  position: absolute;
+  right: .9rem;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: 0;
+  color: #7a6555;
+  cursor: pointer;
+  padding: .2rem
+}
+
+.pw input {
+  padding-right: 2.8rem
+}
+
+.stage.solo {
+  grid-template-columns: minmax(0, 640px);
+  justify-content: center
+}
+
+.stage.solo .brand {
+  text-align: center
+}
+
+.stage.solo .brand img {
+  margin: 0 auto 1rem
+}
+
+@media(max-width:860px) {
+  .stage {
+    grid-template-columns: 1fr;
+    padding: 1.5rem 1rem 3rem;
+    align-content: start;
+    gap: 1rem
+  }
+
+  .stage .brand {
+    text-align: center
+  }
+
+  .stage .brand img {
+    margin: 0 auto 0;
+    height: 54px
+  }
+
+  .stage .art {
+    max-width: 300px
+  }
+
+  .sheet {
+    border-radius: 32px;
+    padding: 1.6rem 1.3rem
+  }
+
+  .sheet::before {
+    left: -8px
+  }
+
+  .sheet::after {
+    right: -8px
+  }
+}
+
+/* dokumen cetak (tampilan HTML SKRD) */
+.dok th {
+  width: 170px;
+  text-transform: none;
+  font-size: 13px;
+  letter-spacing: 0
+}
+
+.column{
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  flex-direction: column;
+}
+
+
+.fill{
+  flex: 1;
+}
+.full{
+  width: 100%;
+}
+
+.row-button{
+  display: flex;
+  gap: .4rem;
+  flex-wrap: wrap;
+  align-items: center;
+  flex-direction: row;
+  width: 100%;
+}
