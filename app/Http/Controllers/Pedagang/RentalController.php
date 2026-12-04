@@ -22,7 +22,7 @@ class RentalController extends Controller
             ->when($r->jenis, fn ($q) => $q->where('jenis_fasilitas', $r->jenis))
             ->orderBy('id_zona')->orderBy('kode_slot')->paginate(20)->withQueryString();
 
-        return view('pedagang.lapak', ['slots' => $slots, 'pasar' => Market::where('status', 'aktif')->get()]);
+        return $this->responsView('pedagang.lapak', ['slots' => $slots, 'pasar' => Market::where('status', 'aktif')->get()]);
     }
 
     public function index()
@@ -39,7 +39,7 @@ class RentalController extends Controller
             }
         }
 
-        return view('pedagang.pengajuan', [
+        return $this->responsView('pedagang.pengajuan', [
             'reqs' => RentalRequest::with('slot.zone.market', 'skrd.permit', 'skrd.payments')
                 ->where('id_pengguna', auth()->id())
                 ->latest('id')
@@ -54,9 +54,13 @@ class RentalController extends Controller
         try {
             $skrd = $this->rental->ajukanBaru($r->user(), (int) $d['id_slot']);
 
+            if ($r->expectsJson()) {
+                return $this->responsBerhasil('Lapak berhasil dipilih. SKRD telah diterbitkan.', $skrd, 201);
+            }
+
             return redirect()->route('skrd.show', $skrd)->with('ok', 'Lapak berhasil dipilih. SKRD telah diterbitkan.');
         } catch (\App\Services\DomainException $e) {
-            return back()->withErrors(['aksi' => $e->getMessage()])->withInput();
+            return $this->responsGagal($e->getMessage());
         }
     }
 
@@ -75,6 +79,6 @@ class RentalController extends Controller
         $m = auth()->user()->merchant;
         $izin = $m ? $m->permits()->with('slot.zone.market')->latest('id')->get() : collect();
 
-        return view('pedagang.izin', ['izin' => $izin]);
+        return $this->responsView('pedagang.izin', ['izin' => $izin]);
     }
 }

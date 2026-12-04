@@ -18,6 +18,6 @@ class LedgerController extends Controller
             ->where('ledger_entries.jenis_entri', 'kredit')
             ->groupBy('m.id', 'm.nama')->selectRaw('m.nama, SUM(ledger_entries.jumlah) as total')->get();
 
-        return view('super.ledger', ['entries' => $entries, 'perPasar' => $perPasar]);
+        return $this->responsView('super.ledger', ['entries' => $entries, 'perPasar' => $perPasar]);
     }
 }

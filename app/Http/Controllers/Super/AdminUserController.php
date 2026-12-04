@@ -12,7 +12,7 @@ class AdminUserController extends Controller
 {
     public function index()
     {
-        return view('super.admin', [
+        return $this->responsView('super.admin', [
             'admins' => User::role('admin')->with('market')->orderBy('nama')->get(),
             'pasar' => Market::where('status', 'aktif')->orderBy('nama')->get(),
         ]);
@@ -28,6 +28,6 @@ class AdminUserController extends Controller
         $u->assignRole('admin');
         AuditLogger::catat('admin.dibuat', $u, null, ['email' => $u->email, 'id_pasar' => $u->id_pasar]);
 
-        return back()->with('ok', 'Admin Pasar dibuat.');
+        return $this->responsBerhasil('Admin Pasar dibuat.', $u, 201);
     }
 }

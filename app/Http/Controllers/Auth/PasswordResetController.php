@@ -29,6 +29,10 @@ class PasswordResetController extends Controller
         $d = $r->validate(['login' => 'required|string|max:150']);
         $kunci = 'reset|'.$r->ip();
         if (RateLimiter::tooManyAttempts($kunci, 5)) {
+            if ($r->expectsJson()) {
+                return response()->json(['message' => 'Terlalu banyak permintaan. Coba lagi beberapa menit lagi.'], 429);
+            }
+
             return back()->withErrors(['login' => 'Terlalu banyak permintaan. Coba lagi beberapa menit lagi.']);
         }
         RateLimiter::hit($kunci, 300);
@@ -45,7 +49,9 @@ class PasswordResetController extends Controller
             Mail::to($user->email)->send(new ResetSandiMail($user->nama, $tautan, (int) config('simpasar.reset_sandi_menit')));
         }
 
-        return back()->with('ok', 'Jika akun ditemukan, tautan atur ulang kata sandi telah dikirim ke email terdaftar.');
+        $pesan = 'Jika akun ditemukan, tautan atur ulang kata sandi telah dikirim ke email terdaftar.';
+
+        return $r->expectsJson() ? response()->json(['message' => $pesan]) : back()->with('ok', $pesan);
     }
 
     public function showReset(Request $r, string $token)
@@ -65,14 +71,23 @@ class PasswordResetController extends Controller
             && Carbon::parse($baris->dibuat_pada)->addMinutes((int) config('simpasar.reset_sandi_menit'))->isFuture();
         $user = $valid ? User::where('email', $d['email'])->where('status', 'aktif')->first() : null;
         if (! $user) {
+            if ($r->expectsJson()) {
+                return response()->json(['message' => 'Tautan tidak valid atau sudah kedaluwarsa. Minta tautan baru.'], 422);
+            }
+
             return back()->withErrors(['email' => 'Tautan tidak valid atau sudah kedaluwarsa. Minta tautan baru.'])->withInput($r->only('email'));
         }
 
         DB::transaction(function () use ($user, $d) {
             $user->update(['kata_sandi' => $d['password'], 'remember_token' => Str::random(60)]);
             DB::table('password_reset_tokens')->where('email', $user->email)->delete();
+            DB::table('api_tokens')->where('id_pengguna', $user->id)->delete();
             AuditLogger::catat('akun.reset_sandi', $user);
         });
+
+        if ($r->expectsJson()) {
+            return response()->json(['message' => 'Kata sandi berhasil diubah. Silakan masuk.']);
+        }
 
         return redirect()->route('login')->with('ok', 'Kata sandi berhasil diubah. Silakan masuk.');
     }

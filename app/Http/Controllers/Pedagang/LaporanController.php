@@ -17,7 +17,7 @@ class LaporanController extends Controller
         $laporan = $m ? $m->facilityReports()->with('slot', 'photos')->latest('id')->get() : collect();
         $izin = $m?->activePermit()->with('slot')->first();
 
-        return view('pedagang.laporan', ['laporan' => $laporan, 'izin' => $izin]);
+        return $this->responsView('pedagang.laporan', ['laporan' => $laporan, 'izin' => $izin]);
     }
 
     public function store(Request $r)
@@ -27,14 +27,16 @@ class LaporanController extends Controller
         abort_unless($m && $m->terverifikasi(), 403);
         $izin = $m->activePermit;
 
-        DB::transaction(function () use ($d, $r, $m, $izin) {
+        $laporan = DB::transaction(function () use ($d, $r, $m, $izin) {
             $lap = FacilityReport::create(['id_pedagang' => $m->id, 'id_slot' => $izin?->id_slot, 'deskripsi' => $d['deskripsi']]);
             foreach ($r->file('foto', []) as $f) {
                 $lap->photos()->create(['path_foto' => Storage::disk('local')->putFile('laporan', $f), 'diunggah_oleh' => $r->user()->id]);
             }
             AuditLogger::catat('laporan.dibuat', $lap);
+
+            return $lap->load('slot', 'photos');
         });
 
-        return back()->with('ok', 'Laporan terkirim.');
+        return $this->responsBerhasil('Laporan terkirim.', $laporan, 201);
     }
 }

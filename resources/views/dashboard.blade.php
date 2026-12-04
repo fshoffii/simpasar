@@ -48,18 +48,7 @@
             </div>
         </div>
     @else
-        <div class="card">
-            <h2>Status akun</h2>
-            <p>Verifikasi KTP: <span class="badge">{{ $merchant?->status_verifikasi }}</span>
-                @if ($merchant?->status_verifikasi === 'ditolak')
-                    — {{ $merchant->catatan_verifikasi }} <a href="{{ route('profil.edit') }}">Perbaiki &amp; unggah ulang
-                        KTP</a>
-                @endif
-                @if ($merchant?->npwrd)
-                    <br>NPWRD: <strong>{{ $merchant->npwrd }}</strong>
-                @endif
-            </p>
-        </div>
+        
         @if ($izin)
             <div class="card">
                 <h2>SIPT aktif</h2>
@@ -68,6 +57,7 @@
                 <form method="post" action="{{ route('pedagang.perpanjang') }}">@csrf<button class="btn">Ajukan
                         perpanjangan</button></form>
             </div>
+            
         @endif
         @foreach ($skrd_belum as $s)
             <div class="card">
@@ -77,4 +67,6 @@
             </div>
         @endforeach
     @endrole
+    
 @endsection
+

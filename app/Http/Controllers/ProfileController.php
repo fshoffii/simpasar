@@ -20,7 +20,7 @@ class ProfileController extends Controller
     {
         $u = auth()->user();
 
-        return view('profil.edit', ['user' => $u, 'merchant' => $u->merchant]);
+        return $this->responsView('profil.edit', ['user' => $u, 'merchant' => $u->merchant]);
     }
 
     public function update(Request $r)
@@ -73,7 +73,7 @@ class ProfileController extends Controller
         $pesan = ($m && $m->fresh()->status_verifikasi === 'tertunda' && $identitasBebas)
             ? 'Profil disimpan. Data Anda menunggu verifikasi Admin Pasar.' : 'Profil disimpan.';
 
-        return back()->with('ok', $pesan);
+        return $this->responsBerhasil($pesan, ['user' => $u->fresh()->load('merchant', 'market')]);
     }
 
     public function sandi(Request $r)
@@ -83,8 +83,9 @@ class ProfileController extends Controller
             'password' => 'required|string|min:8|confirmed|different:sandi_lama',
         ]);
         $r->user()->update(['kata_sandi' => $d['password']]);
+        DB::table('api_tokens')->where('id_pengguna', $r->user()->id)->delete();
         AuditLogger::catat('akun.ganti_sandi', $r->user());
 
-        return back()->with('ok', 'Kata sandi diganti.');
+        return $this->responsBerhasil('Kata sandi diganti.');
     }
 }

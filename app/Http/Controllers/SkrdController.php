@@ -48,7 +48,7 @@ class SkrdController extends Controller
             $snapToken = $midtrans['token'];
         }
 
-        return view('skrd.show', [
+        return $this->responsView('skrd.show', [
             'skrd' => $skrd,
             'payment' => $payment,
             'redirectUrl' => $redirectUrl,
@@ -95,10 +95,30 @@ class SkrdController extends Controller
             $payment = $this->pay->mulai($skrd);
             $midtrans = $this->pay->dapatkanMidtransSnap($skrd, $payment);
             if (! empty($midtrans['redirect_url'])) {
+                if (request()->expectsJson()) {
+                    return response()->json(['data' => [
+                        'payment' => $payment,
+                        'redirect_url' => $midtrans['redirect_url'],
+                        'snap_token' => $midtrans['token'],
+                    ]], 201);
+                }
+
                 return redirect()->away($midtrans['redirect_url']);
             }
         } catch (\Throwable $e) {
+            if (request()->expectsJson()) {
+                return response()->json(['message' => $e->getMessage()], 422);
+            }
+
             return back()->withErrors(['aksi' => $e->getMessage()]);
+        }
+
+        if (request()->expectsJson()) {
+            return $this->responsBerhasil('Tagihan pembayaran Midtrans siap.', [
+                'payment' => $payment,
+                'redirect_url' => $midtrans['redirect_url'] ?? null,
+                'snap_token' => $midtrans['token'] ?? null,
+            ], 201);
         }
 
         return redirect()->route('skrd.show', $skrd)->with('ok', 'Tagihan pembayaran Midtrans siap.');

@@ -9,6 +9,6 @@ class AuditController extends Controller
 {
     public function index()
     {
-        return view('super.audit', ['logs' => AuditLog::with('user')->latest('id')->paginate(40)]);
+        return $this->responsView('super.audit', ['logs' => AuditLog::with('user')->latest('id')->paginate(40)]);
     }
 }

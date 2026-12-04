@@ -25,7 +25,7 @@ class SkrdController extends Controller
                 ->orWhere('snapshot_nama_wajib_retribusi', 'like', "%{$cari}%")->orWhere('snapshot_npwrd', 'like', "%{$cari}%")))
             ->latest('id')->paginate(20)->withQueryString();
 
-        return view('admin.skrd', ['list' => $list, 'status' => $status, 'cari' => $cari]);
+        return $this->responsView('admin.skrd', ['list' => $list, 'status' => $status, 'cari' => $cari]);
     }
 
     public function batalkan(Request $r, SkrdDocument $skrd)

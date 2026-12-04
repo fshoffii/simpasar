@@ -15,7 +15,7 @@ class ReportController extends Controller
         $list = FacilityReport::with('merchant', 'slot.zone', 'photos')
             ->whereHas('slot.zone', fn ($q) => $q->where('id_pasar', $p))->latest('id')->paginate(20);
 
-        return view('admin.laporan', ['list' => $list]);
+        return $this->responsView('admin.laporan', ['list' => $list]);
     }
 
     public function update(Request $r, FacilityReport $report)
@@ -26,6 +26,6 @@ class ReportController extends Controller
         $report->update($d + ['ditangani_oleh' => $r->user()->id, 'diselesaikan_pada' => $d['status'] === 'selesai' ? now() : null]);
         AuditLogger::catat('laporan.status', $report, $lama, $d);
 
-        return back()->with('ok', 'Status laporan diperbarui.');
+        return $this->responsBerhasil('Status laporan diperbarui.', $report);
     }
 }

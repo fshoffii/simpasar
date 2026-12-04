@@ -22,7 +22,7 @@ class RequestController extends Controller
             ->when($status !== 'semua', fn ($q) => $q->where('status', $status))
             ->latest('id')->paginate(20)->withQueryString();
 
-        return view('admin.pengajuan', ['list' => $list, 'status' => $status]);
+        return $this->responsView('admin.pengajuan', ['list' => $list, 'status' => $status]);
     }
 
     public function setujui(Request $r, RentalRequest $rentalRequest)

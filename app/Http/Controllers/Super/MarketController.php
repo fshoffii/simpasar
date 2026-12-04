@@ -11,7 +11,7 @@ class MarketController extends Controller
 {
     public function index()
     {
-        return view('super.pasar', ['pasar' => Market::withCount('admins')->orderBy('nama')->get()]);
+        return $this->responsView('super.pasar', ['pasar' => Market::withCount('admins')->orderBy('nama')->get()]);
     }
 
     public function store(Request $r)
@@ -20,7 +20,7 @@ class MarketController extends Controller
         $m = Market::create($d);
         AuditLogger::catat('pasar.dibuat', $m, null, $m->toArray());
 
-        return back()->with('ok', 'Pasar ditambahkan.');
+        return $this->responsBerhasil('Pasar ditambahkan.', $m, 201);
     }
 
     public function update(Request $r, Market $market)
@@ -30,7 +30,7 @@ class MarketController extends Controller
         $market->update($d);
         AuditLogger::catat('pasar.diubah', $market, $lama, $d);
 
-        return back()->with('ok', 'Pasar diperbarui.');
+        return $this->responsBerhasil('Pasar diperbarui.', $market);
     }
 
     private function rules(?int $id = null): array

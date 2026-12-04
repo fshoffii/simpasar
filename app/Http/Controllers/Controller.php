@@ -11,12 +11,49 @@ abstract class Controller
     protected function jalankan(Closure $aksi, string $pesanSukses, ?string $ke = null)
     {
         try {
-            $aksi();
+            $hasil = $aksi();
         } catch (DomainException $e) {
-            return back()->withErrors(['aksi' => $e->getMessage()])->withInput();
+            return $this->responsGagal($e->getMessage());
+        }
+
+        if (request()->expectsJson()) {
+            return $this->responsBerhasil($pesanSukses, $hasil);
         }
 
         return ($ke ? redirect($ke) : back())->with('ok', $pesanSukses);
+    }
+
+    protected function responsView(string $view, array $data)
+    {
+        return request()->expectsJson()
+            ? response()->json(['data' => $data])
+            : view($view, $data);
+    }
+
+    protected function responsBerhasil(string $message, mixed $data = null, int $status = 200)
+    {
+        if (request()->expectsJson()) {
+            $response = ['message' => $message];
+            if ($data !== null) {
+                $response['data'] = $data;
+            }
+
+            return response()->json($response, $status);
+        }
+
+        return back()->with('ok', $message);
+    }
+
+    protected function responsGagal(string $message, int $status = 422)
+    {
+        if (request()->expectsJson()) {
+            return response()->json([
+                'message' => $message,
+                'errors' => ['aksi' => [$message]],
+            ], $status);
+        }
+
+        return back()->withErrors(['aksi' => $message])->withInput();
     }
 
     protected function idPasarAdmin(): int

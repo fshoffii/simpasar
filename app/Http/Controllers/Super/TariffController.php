@@ -11,7 +11,7 @@ class TariffController extends Controller
 {
     public function index()
     {
-        return view('super.tarif', ['tarif' => RetributionTariff::orderBy('kelas_pasar')->orderBy('jenis_fasilitas')->orderByDesc('berlaku_dari')->get()]);
+        return $this->responsView('super.tarif', ['tarif' => RetributionTariff::orderBy('kelas_pasar')->orderBy('jenis_fasilitas')->orderByDesc('berlaku_dari')->get()]);
     }
 
     /** Tarif baru menutup tarif lama (berlaku_sampai = sehari sebelum). SKRD lama tidak terpengaruh (snapshot). */
@@ -27,6 +27,6 @@ class TariffController extends Controller
         $t = RetributionTariff::create($d);
         AuditLogger::catat('tarif.dibuat', $t, null, $t->toArray());
 
-        return back()->with('ok', 'Tarif disimpan.');
+        return $this->responsBerhasil('Tarif disimpan.', $t, 201);
     }
 }

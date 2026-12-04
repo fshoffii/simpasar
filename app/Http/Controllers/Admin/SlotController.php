@@ -15,7 +15,7 @@ class SlotController extends Controller
     {
         $zones = MarketZone::with(['slots' => fn ($q) => $q->orderBy('kode_slot')])->where('id_pasar', $this->idPasarAdmin())->get();
 
-        return view('admin.slot', ['zones' => $zones]);
+        return $this->responsView('admin.slot', ['zones' => $zones]);
     }
 
     public function storeZone(Request $r)
@@ -25,7 +25,7 @@ class SlotController extends Controller
         $z = MarketZone::create($d + ['id_pasar' => $p]);
         AuditLogger::catat('zona.dibuat', $z, null, $z->toArray());
 
-        return back()->with('ok', 'Zona ditambahkan.');
+        return $this->responsBerhasil('Zona ditambahkan.', $z, 201);
     }
 
     public function storeSlot(Request $r)
@@ -37,12 +37,12 @@ class SlotController extends Controller
         $zona = MarketZone::findOrFail($d['id_zona']);
         abort_unless($zona->id_pasar === $this->idPasarAdmin(), 403);
         if (MarketSlot::where('id_zona', $zona->id)->where(fn ($q) => $q->where('nomor_slot', $d['nomor_slot'])->orWhere('kode_slot', $d['kode_slot']))->exists()) {
-            return back()->withErrors(['aksi' => 'Kode/nomor lapak sudah dipakai dalam zona ini.'])->withInput();
+            return $this->responsGagal('Kode/nomor lapak sudah dipakai dalam zona ini.', 409);
         }
         $s = MarketSlot::create($d);
         AuditLogger::catat('slot.dibuat', $s, null, $s->toArray());
 
-        return back()->with('ok', 'Lapak ditambahkan.');
+        return $this->responsBerhasil('Lapak ditambahkan.', $s, 201);
     }
 
     /** Admin hanya mengubah kondisi fisik; status_hunian diatur oleh alur sewa. */
@@ -54,6 +54,6 @@ class SlotController extends Controller
         $slot->update($d);
         AuditLogger::catat('slot.kondisi', $slot, $lama, $d);
 
-        return back()->with('ok', 'Kondisi lapak diperbarui.');
+        return $this->responsBerhasil('Kondisi lapak diperbarui.', $slot);
     }
 }

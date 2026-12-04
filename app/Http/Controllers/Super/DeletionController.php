@@ -12,7 +12,7 @@ class DeletionController extends Controller
 {
     public function index()
     {
-        return view('super.hapus-akun', ['list' => UserDeletionRequest::with('target', 'requester')->latest('id')->paginate(20)]);
+        return $this->responsView('super.hapus-akun', ['list' => UserDeletionRequest::with('target', 'requester')->latest('id')->paginate(20)]);
     }
 
     /** Disetujui => akun dinonaktifkan (bukan dihapus fisik: riwayat SKRD/SIPT/ledger wajib utuh). */
@@ -20,16 +20,17 @@ class DeletionController extends Controller
     {
         $d = $r->validate(['aksi' => 'required|in:setujui,tolak']);
         if ($req->status !== 'tertunda') {
-            return back()->withErrors(['aksi' => 'Sudah diputuskan.']);
+            return $this->responsGagal('Sudah diputuskan.', 409);
         }
         DB::transaction(function () use ($req, $d, $r) {
             $req->update(['status' => $d['aksi'] === 'setujui' ? 'disetujui' : 'ditolak', 'diputuskan_oleh' => $r->user()->id, 'diputuskan_pada' => now()]);
             if ($d['aksi'] === 'setujui') {
                 $req->target->update(['status' => 'tidak_aktif']);
+                DB::table('api_tokens')->where('id_pengguna', $req->id_pengguna)->delete();
             }
             AuditLogger::catat('akun.hapus_diputuskan', $req, null, ['aksi' => $d['aksi']]);
         });
 
-        return back()->with('ok', 'Keputusan disimpan.');
+        return $this->responsBerhasil('Keputusan disimpan.', $req->fresh());
     }
 }

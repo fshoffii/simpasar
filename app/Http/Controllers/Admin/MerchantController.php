@@ -15,7 +15,7 @@ class MerchantController extends Controller
         $status = $r->query('status', 'tertunda');
         $list = Merchant::with('user')->when($status !== 'semua', fn ($q) => $q->where('status_verifikasi', $status))->latest('id')->paginate(20)->withQueryString();
 
-        return view('admin.pedagang', ['list' => $list, 'status' => $status]);
+        return $this->responsView('admin.pedagang', ['list' => $list, 'status' => $status]);
     }
 
     public function verifikasi(Request $r, Merchant $merchant)
@@ -28,7 +28,7 @@ class MerchantController extends Controller
         ]);
         AuditLogger::catat('pedagang.verifikasi', $merchant, $lama, ['status' => $merchant->status_verifikasi]);
 
-        return back()->with('ok', 'Verifikasi disimpan.');
+        return $this->responsBerhasil('Verifikasi disimpan.', $merchant);
     }
 
     /** Admin hanya MENGAJUKAN penghapusan; Super Admin yang memutuskan. */
@@ -37,11 +37,11 @@ class MerchantController extends Controller
         $d = $r->validate(['alasan' => 'required|string|max:500']);
         $ada = UserDeletionRequest::where('id_pengguna', $merchant->id_pengguna)->where('status', 'tertunda')->exists();
         if ($ada) {
-            return back()->withErrors(['aksi' => 'Sudah ada permohonan tertunda untuk akun ini.']);
+            return $this->responsGagal('Sudah ada permohonan tertunda untuk akun ini.', 409);
         }
         $req = UserDeletionRequest::create(['id_pengguna' => $merchant->id_pengguna, 'diminta_oleh' => $r->user()->id, 'alasan' => $d['alasan']]);
         AuditLogger::catat('akun.hapus_diajukan', $req);
 
-        return back()->with('ok', 'Permohonan penghapusan akun dikirim ke Super Admin.');
+        return $this->responsBerhasil('Permohonan penghapusan akun dikirim ke Super Admin.', $req, 201);
     }
 }

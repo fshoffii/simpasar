@@ -11,7 +11,7 @@ class SignatureController extends Controller
 {
     public function edit()
     {
-        return view('admin.tanda-tangan');
+        return $this->responsView('admin.tanda-tangan', []);
     }
 
     /** Tanda tangan disimpan di disk PRIVATE. SKRD lama memakai salinan snapshot sendiri. */
@@ -23,6 +23,9 @@ class SignatureController extends Controller
         $u->update(['path_tanda_tangan' => $path, 'tanda_tangan_diperbarui_pada' => now()]);
         AuditLogger::catat('admin.tanda_tangan', $u);
 
-        return back()->with('ok', 'Tanda tangan diperbarui.');
+        return $this->responsBerhasil('Tanda tangan diperbarui.', [
+            'path_tanda_tangan' => $path,
+            'tanda_tangan_diperbarui_pada' => $u->tanda_tangan_diperbarui_pada,
+        ]);
     }
 }

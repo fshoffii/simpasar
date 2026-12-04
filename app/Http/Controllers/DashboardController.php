@@ -38,6 +38,6 @@ class DashboardController extends Controller
             ];
         }
 
-        return view('dashboard', $data);
+        return $this->responsView('dashboard', $data);
     }
 }
