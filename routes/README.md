@@ -1,6 +1,23 @@
- routes
-web.php: grup per role (pedagang|admin|super_admin). Webhook QRIS di luar auth & dikecualikan dari CSRF
-(bootstrap/app.php). console.php: jadwal.
+# HTTP route ownership
+
+HTTP routes are loaded from the enabled `nwidart/laravel-modules` modules. Keep route
+definitions with the responsible area:
+
+- `Modules/Core/routes`: authentication, shared account/dashboard routes, common files,
+  SKRD/permit routes, and the QRIS webhook.
+- `Modules/Merchant/routes`: merchant-facing workflows.
+- `Modules/MarketAdmin/routes`: market-admin workflows.
+- `Modules/SuperAdmin/routes`: super-admin workflows.
+
+Controllers, models, services, and views remain in `App\` and `resources/views` for now;
+this is the incremental migration boundary. New feature code should live with its
+module, and existing `App\` code can be extracted as a feature is migrated. The module
+route providers apply the `web` or `api` middleware groups; API routes are also prefixed
+with `/api` and `api.` in their route names. Each API route file adds the `/v1` prefix.
+
+`bootstrap/app.php` keeps console routes in `routes/console.php`. Add modules with
+`php artisan module:make <Name>`; the Composer merge plugin loads each module's
+`composer.json`. Module enablement is tracked in `modules_statuses.json`.
 
 ## API v1
 

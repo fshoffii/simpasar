@@ -1,0 +1,6 @@
+{
+    "Core": true,
+    "Merchant": true,
+    "MarketAdmin": true,
+    "SuperAdmin": true
+}

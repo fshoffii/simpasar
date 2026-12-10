@@ -1,0 +1,11 @@
+{
+    "name": "MarketAdmin",
+    "alias": "marketadmin",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\MarketAdmin\\Providers\\MarketAdminServiceProvider"
+    ],
+    "files": []
+}
