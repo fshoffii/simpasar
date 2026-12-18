@@ -21,8 +21,8 @@
                     <td>
                         @if ($r->status === 'tertunda')
                             <form class="in" method="post" action="{{ route('super.hapus.putuskan', $r) }}">@csrf<input
-                                    type="hidden" name="aksi" value="setujui"><button class="btn d">Setujui
-                                    (nonaktifkan)</button></form>
+                                    type="hidden"                                     name="aksi" value="setujui"><button class="btn d">Setujui
+                                    (hapus permanen)</button></form>
                             <form class="in" method="post" action="{{ route('super.hapus.putuskan', $r) }}">@csrf<input
                                     type="hidden" name="aksi" value="tolak"><button class="btn o">Tolak</button>
                             </form>

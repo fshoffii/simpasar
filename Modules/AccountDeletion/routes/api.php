@@ -7,6 +7,10 @@ use Illuminate\Support\Facades\Route;
 
 Route::middleware(EnsureApiJson::class)->prefix('v1')->group(function () {
     Route::middleware(['api.token', 'aktif'])->group(function () {
+        Route::middleware('role:admin')->group(function () {
+            Route::delete('/users/{user}', [DeletionRequestController::class, 'destroy'])->name('users.destroy');
+        });
+
         Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
             Route::post('/merchants/{merchant}/deletion-requests', [DeletionRequestController::class, 'store'])->name('merchants.delete');
         });
